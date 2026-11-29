@@ -429,7 +429,14 @@
       ' · ' +
       translations[currentLanguage].copyright;
   }
+  let publishedSettings;
   function loadAndRenderHomepage() {
+    if (publishedSettings) {
+      siteSettings = publishedSettings;
+      showNotice('');
+      renderHomepage();
+      return;
+    }
     try {
       siteSettings = siteStore.load();
       showNotice('');
@@ -487,4 +494,19 @@
   });
   window.addEventListener('madar:change', loadAndRenderHomepage);
   loadAndRenderHomepage();
+  async function loadPublishedSettings() {
+    try {
+      const response = await fetch(new URL('api/site', window.location.href));
+      if (!response.ok) return;
+      const settings = await response.json();
+      if (!siteStore.validate(settings)) return;
+      publishedSettings = settings;
+      loadAndRenderHomepage();
+    } catch (_) {
+      // Static hosting and offline visits keep using browser-local content.
+    }
+  }
+  if (new URLSearchParams(window.location.search).get('preview') !== 'local') {
+    loadPublishedSettings();
+  }
 })();
