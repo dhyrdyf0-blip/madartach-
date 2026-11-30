@@ -35,3 +35,9 @@ CREATE TABLE IF NOT EXISTS section_items (
   CONSTRAINT fk_section_items_section FOREIGN KEY (section_id)
     REFERENCES site_sections (id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS users (
+  username VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  password_hash VARCHAR(255) CHARACTER SET ascii NOT NULL,
+  role ENUM('admin', 'editor') NOT NULL
+) ENGINE = InnoDB;
